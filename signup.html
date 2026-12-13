@@ -28,30 +28,34 @@
         </ul>
     </nav>
 
-
     <!-- Main content area -->
-	<main class="container py-5" style="clear: both;">
-       	<h2>User Signup</h2>
+    <main class="container py-5" style="clear: both;">
+        <h2>User Signup</h2>
 
-        <form>
+        <!-- novalidate turns off the browser's own checks so our JavaScript does the checking -->
+        <form novalidate onsubmit="return validateAll()">
             <div class="mb-3">
                 <label for="username" class="form-label">Username:</label>
-                <input type="text" class="form-control" id="username" placeholder="Enter username">
+                <input type="text" class="form-control" id="username" placeholder="Enter username" onfocusout="validate(this)">
+                <div id="username-error" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
                 <label for="email" class="form-label">Email:</label>
-                <input type="email" class="form-control" id="email" placeholder="Enter email">
+                <input type="email" class="form-control" id="email" placeholder="Enter email" onfocusout="validate(this)">
+                <div id="email-error" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
                 <label for="password" class="form-label">Password:</label>
-                <input type="password" class="form-control" id="password" placeholder="Enter password">
+                <input type="password" class="form-control" id="password" placeholder="Enter password" onfocusout="validate(this)">
+                <div id="password-error" class="text-danger"></div>
             </div>
 
             <div class="mb-3">
                 <label for="confirm" class="form-label">Confirm Password:</label>
-                <input type="password" class="form-control" id="confirm" placeholder="Confirm password">
+                <input type="password" class="form-control" id="confirm" placeholder="Confirm password" onfocusout="validate(this)">
+                <div id="confirm-error" class="text-danger"></div>
             </div>
 
             <button type="submit" class="btn btn-primary">Sign Up</button>
@@ -62,6 +66,59 @@
     <footer class="col-12">
         <p>&#169; 2026 Classic Motorcars. A fictional storefront.</p>
     </footer>
+
+    <script>
+        // Checks ONE box. Returns true if it is OK, false if there is a problem.
+        function validate(obj) {
+            var error = "";
+
+            if (obj.value == "") {
+                // Rule 1: every field is required
+                error = "This field is required";
+            } else if (obj.id == "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(obj.value)) {
+                // Rule 2: email must look like joe@test.com
+                error = "Enter a valid email, like joe@test.com";
+            } else if (obj.id == "confirm" && obj.value != document.getElementById("password").value) {
+                // Rule 3: Confirm Password must equal Password
+                error = "Passwords do not match";
+            }
+
+            // Re-check Confirm Password if Password changes after Confirm was filled in
+            if (obj.id == "password" && document.getElementById("confirm").value != "") {
+                validate(document.getElementById("confirm"));
+            }
+
+            var message = document.getElementById(obj.id + "-error");
+
+            if (error != "") {
+                // Problem: show the box and message in red
+                obj.style.color = "#FF0000";
+                obj.style.borderColor = "#FF0000";
+                message.innerHTML = error;
+                return false;
+            }
+
+            // No problem: reset everything back to normal
+            obj.style.color = "";
+            obj.style.borderColor = "";
+            message.innerHTML = "";
+            return true;
+        }
+
+        // Checks ALL four boxes when the Sign Up button is clicked
+        function validateAll() {
+            var ids = ["username", "email", "password", "confirm"];
+            var allGood = true;
+
+            for (var i = 0; i < ids.length; i++) {
+                if (!validate(document.getElementById(ids[i]))) {
+                    allGood = false;
+                }
+            }
+
+            return allGood;   // false stops the form from submitting
+        }
+    </script>
 
 </body>
 </html>
